@@ -4,7 +4,10 @@ import { Bot, Send, Sparkles, X, Loader2 } from "lucide-react";
 type Msg = { role: "user" | "assistant"; content: string };
 
 const seed: Msg[] = [
-  { role: "assistant", content: "Hi, I'm Akshar AI. Ask me anything about the studio — services, pricing, process." },
+  {
+    role: "assistant",
+    content: "Hi, I'm Akshar AI. Ask me anything about the studio — services, pricing, process.",
+  },
 ];
 
 export function ChatbotWidget() {
@@ -25,7 +28,7 @@ export function ChatbotWidget() {
   const send = async () => {
     const q = input.trim();
     if (!q || isLoading) return;
-    
+
     const newMsgs = [...msgs, { role: "user" as const, content: q }];
     setMsgs(newMsgs);
     setInput("");
@@ -38,23 +41,30 @@ export function ChatbotWidget() {
       }
 
       // Convert history to Gemini format, skipping the first 'assistant' seed message
-      const history = newMsgs.slice(1).map(m => ({
+      const history = newMsgs.slice(1).map((m) => ({
         role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content }]
+        parts: [{ text: m.content }],
       }));
 
       const requestBody = {
         systemInstruction: {
-          parts: [{ text: "You are Akshar AI, an assistant for Akshar's portfolio. You are helpful, concise, and professional. You can answer questions about Akshar's skills, projects, LeetCode profile, GitHub, experience, tech stack, pricing, and process. If asked about LeetCode or GitHub, confirm that Akshar is active and provide his username. Projects start at $12k for product design and $25k for full design + build engagements. Typical timeline is 4-10 weeks. Stack: React, TanStack Start, TypeScript, Tailwind. Contact: hello@akshar.dev. Akshar's projects involve a collaborative process where client feedback is integral. Changes and iterations are naturally incorporated during the design and development phases to ensure the final product aligns perfectly with your vision and goals." }]
+          parts: [
+            {
+              text: "You are Akshar AI, an assistant for Akshar's portfolio. You are helpful, concise, and professional. You can answer questions about Akshar's skills, projects, LeetCode profile, GitHub, experience, tech stack, pricing, and process. If asked about LeetCode or GitHub, confirm that Akshar is active and provide his username. Projects start at $12k for product design and $25k for full design + build engagements. Typical timeline is 4-10 weeks. Stack: React, TanStack Start, TypeScript, Tailwind. Contact: akshargangani22@gmail.com. Akshar's projects involve a collaborative process where client feedback is integral. Changes and iterations are naturally incorporated during the design and development phases to ensure the final product aligns perfectly with your vision and goals.",
+            },
+          ],
         },
         contents: history,
       };
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody)
-      });
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody),
+        },
+      );
 
       if (!res.ok) {
         let errorMsg = `HTTP Error ${res.status}`;
@@ -63,15 +73,16 @@ export function ChatbotWidget() {
           if (errorData.error && errorData.error.message) {
             errorMsg = errorData.error.message;
           }
-        } catch(e) {
-           errorMsg = await res.text();
+        } catch (e) {
+          errorMsg = await res.text();
         }
         throw new Error(errorMsg);
       }
 
       const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't understand that.";
-      
+      const text =
+        data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't understand that.";
+
       setMsgs((m) => [...m, { role: "assistant", content: text }]);
     } catch (error: any) {
       setMsgs((m) => [...m, { role: "assistant", content: `Error: ${error.message}` }]);
@@ -107,8 +118,13 @@ export function ChatbotWidget() {
 
           <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
             {msgs.map((m, i) => (
-              <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] rounded-2xl px-3 py-2 whitespace-pre-wrap ${m.role === "user" ? "bg-primary text-primary-foreground" : "glass"}`}>
+              <div
+                key={i}
+                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              >
+                <div
+                  className={`max-w-[80%] rounded-2xl px-3 py-2 whitespace-pre-wrap ${m.role === "user" ? "bg-primary text-primary-foreground" : "glass"}`}
+                >
                   {m.content}
                 </div>
               </div>
@@ -132,7 +148,12 @@ export function ChatbotWidget() {
               disabled={isLoading}
               className="flex-1 rounded-xl bg-white/5 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:bg-white/10 disabled:opacity-50"
             />
-            <button onClick={send} disabled={isLoading || !input.trim()} className="rounded-xl bg-primary px-3 py-2 text-primary-foreground hover:opacity-90 disabled:opacity-50" aria-label="Send">
+            <button
+              onClick={send}
+              disabled={isLoading || !input.trim()}
+              className="rounded-xl bg-primary px-3 py-2 text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              aria-label="Send"
+            >
               <Send size={14} />
             </button>
           </div>
