@@ -1,62 +1,100 @@
 import { Reveal } from "./Reveal";
-import { useEffect, useState } from "react";
-import { Send, Check, Loader2, AlertCircle } from "lucide-react";
+import { useState } from "react";
+import { Send, Check, Loader2, AlertCircle, Mail, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   submitContactMessage,
   formatContactValidationError,
+  buildMailtoHref,
   CONTACT_INBOX,
 } from "@/lib/contact";
+import { contactFormSchema, type ContactFormValues } from "@/lib/contact-schema";
+
+type FieldErrors = Partial<Record<keyof ContactFormValues, string>>;
+
+const INITIAL_VALUES: ContactFormValues = {
+  name: "",
+  email: "",
+  company: "",
+  message: "",
+};
 
 export function ContactForm() {
+  const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [botcheck, setBotcheck] = useState("");
   const [sent, setSent] = useState(false);
+  const [lastEmail, setLastEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isConfigured, setIsConfigured] = useState<boolean | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useEffect(() => {
-    Promise.resolve({ json: () => Promise.resolve({ configured: true }) })
-      .then((res) => res.json())
-      .then((data: { configured?: boolean }) => setIsConfigured(Boolean(data.configured)))
-      .catch(() => setIsConfigured(null));
-  }, []);
+  const updateField = (field: keyof ContactFormValues, value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (sent) setSent(false);
+    if (submitError) setSubmitError(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     if (loading) return;
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-
-    const name = (formData.get("name") as string)?.trim() ?? "";
-    const email = (formData.get("email") as string)?.trim() ?? "";
-    const company = (formData.get("company") as string)?.trim() || undefined;
-    const message = (formData.get("message") as string)?.trim() ?? "";
-
-    if (!name || !email || !message) {
-      toast.error("Please fill in name, email, and message.");
+    // Honeypot trap for bots
+    if (botcheck.trim()) {
+      setSent(true);
+      setValues(INITIAL_VALUES);
       return;
     }
 
+    const payload = {
+      name: values.name,
+      email: values.email,
+      company: values.company?.trim() || undefined,
+      message: values.message,
+    };
+
+    const parsed = contactFormSchema.safeParse(payload);
+    if (!parsed.success) {
+      const nextErrors: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof ContactFormValues | undefined;
+        if (key && !nextErrors[key]) {
+          nextErrors[key] = issue.message;
+        }
+      }
+      setErrors(nextErrors);
+      toast.error(parsed.error.issues[0]?.message ?? "Please check the form fields.");
+      return;
+    }
+
+    setErrors({});
+    setSubmitError(null);
     setLoading(true);
 
     try {
-      await submitContactMessage({ name, email, company, message });
+      await submitContactMessage(parsed.data);
+      setLastEmail(parsed.data.email);
       setSent(true);
-      form.reset();
+      setValues(INITIAL_VALUES);
       toast.success("Message sent!", {
-        description: `Thanks — I'll reply to ${email} within 24 hours.`,
+        description: `Thanks — I'll reply to ${parsed.data.email} within 24 hours.`,
       });
     } catch (err) {
+      const msg = formatContactValidationError(err);
       setSent(false);
+      setSubmitError(msg);
       toast.error("Could not send message", {
-        description: formatContactValidationError(err),
+        description: msg,
       });
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
+
+  const mailtoFallback = buildMailtoHref(values);
 
   return (
     <section id="contact" className="relative mx-auto max-w-4xl px-6 py-24">
@@ -78,26 +116,41 @@ export function ContactForm() {
           noValidate
           className="relative rounded-3xl glass-strong p-8 md:p-10 neon-border"
         >
-          {isConfigured === false && (
-            <div className="mb-6 flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-              <AlertCircle className="mt-0.5 shrink-0" size={18} />
-              <div>
-                <p className="font-medium">Web3Forms key required</p>
-                <p className="mt-1 text-amber-200/80">
-                  Get a free key at{" "}
-                  <a
-                    href="https://web3forms.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
-                  >
-                    web3forms.com
-                  </a>
-                  , paste it in <code className="text-xs">.env.local</code> as{" "}
-                  <code className="text-xs">VITE_WEB3FORMS_ACCESS_KEY</code>, then restart{" "}
-                  <code className="text-xs">npm run dev</code>.
-                </p>
+          {/* Hidden honeypot for spam protection */}
+          <input
+            type="checkbox"
+            name="botcheck"
+            checked={Boolean(botcheck)}
+            onChange={(e) => setBotcheck(e.target.checked ? "1" : "")}
+            className="hidden"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
+
+          {sent && (
+            <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+              <CheckCircle2 className="shrink-0" size={18} />
+              <span>
+                Message sent! Thanks for reaching out — I&apos;ll reply to{" "}
+                <strong className="font-medium text-emerald-100">{lastEmail}</strong> within 24
+                hours.
+              </span>
+            </div>
+          )}
+
+          {submitError && (
+            <div className="mb-6 flex flex-col gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="mt-0.5 shrink-0" size={18} />
+                <span>{submitError}</span>
               </div>
+              <a
+                href={mailtoFallback}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-foreground transition hover:bg-white/20"
+              >
+                <Mail size={14} /> Open in Email App
+              </a>
             </div>
           )}
 
@@ -107,6 +160,9 @@ export function ContactForm() {
               id="name"
               name="name"
               placeholder="Your name"
+              value={values.name}
+              onChange={(v) => updateField("name", v)}
+              error={errors.name}
               disabled={loading}
               minLength={2}
             />
@@ -116,6 +172,9 @@ export function ContactForm() {
               name="email"
               type="email"
               placeholder="you@email.com"
+              value={values.email}
+              onChange={(v) => updateField("email", v)}
+              error={errors.email}
               disabled={loading}
             />
           </div>
@@ -125,6 +184,9 @@ export function ContactForm() {
               id="company"
               name="company"
               placeholder="Company name"
+              value={values.company ?? ""}
+              onChange={(v) => updateField("company", v)}
+              error={errors.company}
               required={false}
               disabled={loading}
             />
@@ -143,9 +205,22 @@ export function ContactForm() {
               required
               minLength={10}
               disabled={loading}
+              value={values.message}
+              onChange={(e) => updateField("message", e.target.value)}
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? "message-error" : undefined}
               placeholder="Tell me about timeline, scope, and goals…"
-              className="w-full resize-none rounded-2xl bg-white/5 px-4 py-3 text-sm outline-none ring-1 ring-transparent transition-all placeholder:text-muted-foreground/70 focus:bg-white/10 focus:ring-primary/60 disabled:opacity-60"
+              className={`w-full resize-none rounded-2xl bg-white/5 px-4 py-3 text-sm outline-none ring-1 transition-all placeholder:text-muted-foreground/70 focus:bg-white/10 disabled:opacity-60 ${
+                errors.message
+                  ? "ring-red-500/60 focus:ring-red-400"
+                  : "ring-transparent focus:ring-primary/60"
+              }`}
             />
+            {errors.message && (
+              <p id="message-error" className="mt-1.5 text-xs text-red-400">
+                {errors.message}
+              </p>
+            )}
           </div>
 
           <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
@@ -171,7 +246,8 @@ export function ContactForm() {
                 </>
               ) : (
                 <>
-                  Send message <Send size={14} className="transition-transform group-hover:translate-x-1" />
+                  Send message{" "}
+                  <Send size={14} className="transition-transform group-hover:translate-x-1" />
                 </>
               )}
             </button>
@@ -188,6 +264,9 @@ function Field({
   name,
   type = "text",
   placeholder,
+  value,
+  onChange,
+  error,
   required = true,
   disabled = false,
   minLength,
@@ -197,13 +276,19 @@ function Field({
   name: string;
   type?: string;
   placeholder?: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
   required?: boolean;
   disabled?: boolean;
   minLength?: number;
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-xs uppercase tracking-[0.3em] text-muted-foreground">
+      <label
+        htmlFor={id}
+        className="mb-2 block text-xs uppercase tracking-[0.3em] text-muted-foreground"
+      >
         {label}
       </label>
       <input
@@ -213,9 +298,20 @@ function Field({
         required={required}
         disabled={disabled}
         minLength={minLength}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         placeholder={placeholder}
-        className="w-full rounded-2xl bg-white/5 px-4 py-3 text-sm outline-none ring-1 ring-transparent transition-all placeholder:text-muted-foreground/70 focus:bg-white/10 focus:ring-primary/60 disabled:opacity-60"
+        className={`w-full rounded-2xl bg-white/5 px-4 py-3 text-sm outline-none ring-1 transition-all placeholder:text-muted-foreground/70 focus:bg-white/10 disabled:opacity-60 ${
+          error ? "ring-red-500/60 focus:ring-red-400" : "ring-transparent focus:ring-primary/60"
+        }`}
       />
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
