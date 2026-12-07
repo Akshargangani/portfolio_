@@ -1,9 +1,16 @@
-
 import { Reveal } from "@/components/Reveal";
-import { Download, Mail, Phone, MapPin, Github, Linkedin, Youtube, ExternalLink, Code2 } from "lucide-react";
+import {
+  Download,
+  Mail,
+  Phone,
+  MapPin,
+  Github,
+  Linkedin,
+  Youtube,
+  ExternalLink,
+  Code2,
+} from "lucide-react";
 import { YOUTUBE_CHANNEL_URL, LEETCODE_PROFILE_URL } from "@/lib/social";
-
-
 
 export default function Resume() {
   const handleDownload = () => {
@@ -46,7 +53,9 @@ export default function Resume() {
             <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Mail size={16} />
-                <a href="mailto:hello@akshar.dev" className="hover:text-foreground">hello@akshar.dev</a>
+                <a href="mailto:akshargangani22@gmail.com" className="hover:text-foreground">
+                  akshargangani22@gmail.com
+                </a>
               </div>
               <div className="flex items-center gap-2">
                 <Phone size={16} />
@@ -58,16 +67,36 @@ export default function Resume() {
               </div>
             </div>
             <div className="mt-4 flex gap-4">
-              <a href="https://github.com/Akshargangani" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+              <a
+                href="https://github.com/Akshargangani"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-foreground"
+              >
                 <Github size={18} />
               </a>
-              <a href="https://www.linkedin.com/in/akshar-gangani/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+              <a
+                href="https://www.linkedin.com/in/akshar-gangani/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-foreground"
+              >
                 <Linkedin size={18} />
               </a>
-              <a href={LEETCODE_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+              <a
+                href={LEETCODE_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-foreground"
+              >
                 <Code2 size={18} />
               </a>
-              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+              <a
+                href={YOUTUBE_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-foreground"
+              >
                 <Youtube size={18} />
               </a>
             </div>
@@ -77,16 +106,16 @@ export default function Resume() {
           <div className="mb-8">
             <h3 className="mb-3 text-lg font-semibold text-primary">Summary</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Creative developer & designer crafting elite, cinematic web experiences. 
-              Passionate about building innovative solutions with modern technologies. 
-              Strong expertise in React, TypeScript, and full-stack development.
+              Creative developer & designer crafting elite, cinematic web experiences. Passionate
+              about building innovative solutions with modern technologies. Strong expertise in
+              React, TypeScript, and full-stack development.
             </p>
           </div>
 
           {/* Experience */}
           <div className="mb-8">
             <h3 className="mb-4 text-lg font-semibold text-primary">Experience</h3>
-            
+
             <div className="mb-6">
               <div className="flex items-start justify-between">
                 <div>
@@ -137,12 +166,24 @@ export default function Resume() {
           {/* Skills */}
           <div className="mb-8">
             <h3 className="mb-4 text-lg font-semibold text-primary">Skills</h3>
-            
+
             <div className="mb-4">
               <h4 className="mb-2 text-sm font-semibold">Frontend</h4>
               <div className="flex flex-wrap gap-2">
-                {["React", "TypeScript", "Next.js", "Tailwind CSS", "HTML5", "CSS3", "JavaScript", "Vue.js"].map((skill) => (
-                  <span key={skill} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-foreground/80">
+                {[
+                  "React",
+                  "TypeScript",
+                  "Next.js",
+                  "Tailwind CSS",
+                  "HTML5",
+                  "CSS3",
+                  "JavaScript",
+                  "Vue.js",
+                ].map((skill) => (
+                  <span
+                    key={skill}
+                    className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-foreground/80"
+                  >
                     {skill}
                   </span>
                 ))}
@@ -152,22 +193,32 @@ export default function Resume() {
             <div className="mb-4">
               <h4 className="mb-2 text-sm font-semibold">Backend</h4>
               <div className="flex flex-wrap gap-2">
-                {["Node.js", "Express.js", "MongoDB", "PostgreSQL", "REST APIs", "GraphQL"].map((skill) => (
-                  <span key={skill} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-foreground/80">
-                    {skill}
-                  </span>
-                ))}
+                {["Node.js", "Express.js", "MongoDB", "PostgreSQL", "REST APIs", "GraphQL"].map(
+                  (skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-foreground/80"
+                    >
+                      {skill}
+                    </span>
+                  ),
+                )}
               </div>
             </div>
 
             <div className="mb-4">
               <h4 className="mb-2 text-sm font-semibold">Tools & Technologies</h4>
               <div className="flex flex-wrap gap-2">
-                {["Git", "GitHub", "Docker", "AWS", "Vercel", "Figma", "Postman", "Jest"].map((skill) => (
-                  <span key={skill} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-foreground/80">
-                    {skill}
-                  </span>
-                ))}
+                {["Git", "GitHub", "Docker", "AWS", "Vercel", "Figma", "Postman", "Jest"].map(
+                  (skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-foreground/80"
+                    >
+                      {skill}
+                    </span>
+                  ),
+                )}
               </div>
             </div>
           </div>
@@ -175,7 +226,7 @@ export default function Resume() {
           {/* Education */}
           <div className="mb-8">
             <h3 className="mb-4 text-lg font-semibold text-primary">Education</h3>
-            
+
             <div>
               <div className="flex items-start justify-between">
                 <div>
@@ -193,40 +244,58 @@ export default function Resume() {
           {/* Projects */}
           <div>
             <h3 className="mb-4 text-lg font-semibold text-primary">Projects</h3>
-            
+
             <div className="mb-4">
               <div className="flex items-center gap-2">
                 <h4 className="font-semibold">Portfolio Website</h4>
-                <a href="https://github.com/Akshargangani" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+                <a
+                  href="https://github.com/Akshargangani"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground"
+                >
                   <ExternalLink size={14} />
                 </a>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Modern portfolio website built with React, TypeScript, and Tailwind CSS featuring animated UI and responsive design.
+                Modern portfolio website built with React, TypeScript, and Tailwind CSS featuring
+                animated UI and responsive design.
               </p>
             </div>
 
             <div className="mb-4">
               <div className="flex items-center gap-2">
                 <h4 className="font-semibold">E-commerce Platform</h4>
-                <a href="https://github.com/Akshargangani" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+                <a
+                  href="https://github.com/Akshargangani"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground"
+                >
                   <ExternalLink size={14} />
                 </a>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Full-stack e-commerce solution with payment integration, admin dashboard, and real-time inventory management.
+                Full-stack e-commerce solution with payment integration, admin dashboard, and
+                real-time inventory management.
               </p>
             </div>
 
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="font-semibold">AI Chatbot</h4>
-                <a href="https://github.com/Akshargangani" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+                <a
+                  href="https://github.com/Akshargangani"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground"
+                >
                   <ExternalLink size={14} />
                 </a>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                AI-powered chatbot with natural language processing capabilities for customer support automation.
+                AI-powered chatbot with natural language processing capabilities for customer
+                support automation.
               </p>
             </div>
           </div>

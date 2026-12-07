@@ -1,12 +1,18 @@
 import { Github, Linkedin, Youtube, Mail, Code2 } from "lucide-react";
 import { YOUTUBE_CHANNEL_URL, LEETCODE_PROFILE_URL } from "@/lib/social";
+import { CONTACT_INBOX } from "@/lib/contact";
 
 const items = [
   { href: "https://github.com/Akshargangani", icon: Github, label: "GitHub", target: "_blank" },
-  { href: "https://www.linkedin.com/in/akshar-gangani/", icon: Linkedin, label: "LinkedIn", target: "_blank" },
+  {
+    href: "https://www.linkedin.com/in/akshar-gangani/",
+    icon: Linkedin,
+    label: "LinkedIn",
+    target: "_blank",
+  },
   { href: LEETCODE_PROFILE_URL, icon: Code2, label: "LeetCode", target: "_blank" },
   { href: YOUTUBE_CHANNEL_URL, icon: Youtube, label: "YouTube", target: "_blank" },
-  { href: "mailto:hello@akshar.dev", icon: Mail, label: "Email", target: "" },
+  { href: `mailto:${CONTACT_INBOX}`, icon: Mail, label: "Email", target: "" },
 ];
 
 export function SocialDock() {

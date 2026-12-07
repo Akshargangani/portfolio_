@@ -9,22 +9,16 @@
 
 ## 2. Configure `.env.local`
 
-Edit `future-luxe-canvas-main/.env.local` and **replace** `YOUR_ACCESS_KEY` with your real key:
+Edit `.env.local` in the project root (same folder as `package.json`) and add:
 
 ```env
-WEB3FORMS_ACCESS_KEY=a1b2c3d4-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-VITE_WEB3FORMS_ACCESS_KEY=a1b2c3d4-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-
-CONTACT_EMAIL=your.email@gmail.com
+VITE_WEB3FORMS_ACCESS_KEY=your-real-web3forms-access-key
 VITE_CONTACT_EMAIL=your.email@gmail.com
 ```
-
-Both `WEB3FORMS_ACCESS_KEY` and `VITE_WEB3FORMS_ACCESS_KEY` must be the **same** value.
 
 ## 3. Restart dev server
 
 ```bash
-cd future-luxe-canvas-main
 npm run dev
 ```
 
@@ -32,30 +26,29 @@ Vite only loads `.env.local` after a restart.
 
 ## 4. Test
 
-1. Open `/contact`
+1. Open `/contact` (or the Contact section on `/`)
 2. Fill name, email, message (min 10 characters)
 3. Click **Send message**
 4. You should see a green toast: **Message sent!**
 5. Check your inbox (and spam)
 
-## API endpoint
+## How it works
 
-Submissions go to:
+The form submits directly from the browser to Web3Forms (`https://api.web3forms.com/submit`) so it works on both `npm run dev` and static deployments (Vercel, Netlify, Cloudflare Pages) with no backend server required.
 
-`https://api.web3forms.com/submit`
+## Production (Vercel)
 
-## Production (Cloudflare)
-
-Add the same variables in your host dashboard:
+Add the same variables in **Vercel Project Settings → Environment Variables**:
 
 - `VITE_WEB3FORMS_ACCESS_KEY`
-- `WEB3FORMS_ACCESS_KEY`
-- `CONTACT_EMAIL`
+- `VITE_CONTACT_EMAIL`
+
+Then redeploy so Vite bundles them into the client build.
 
 ## Troubleshooting
 
 | Error | Fix |
 |-------|-----|
-| "not configured" | Replace `YOUR_ACCESS_KEY` in `.env.local` with real key, restart dev server |
-| Still not working | Ensure `.env.local` is in `future-luxe-canvas-main/` folder (same level as `package.json`) |
-| Web3Forms error | Confirm signup email is verified at web3forms.com |
+| "Web3Forms key required" | Add real `VITE_WEB3FORMS_ACCESS_KEY` in `.env.local` and restart `npm run dev` |
+| Still not working | Ensure `.env.local` is in the project root (same level as `package.json`) |
+| Web3Forms error | Confirm your email is verified at web3forms.com |
